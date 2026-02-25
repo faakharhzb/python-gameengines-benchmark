@@ -3,7 +3,7 @@ import pykraken as kn
 
 
 class Texture:
-    def __init__(self, texture: kn.Texture, w: int, h: int) -> None:
+    def __init__(self, texture: kn.Texture, w: int, h: int, scale: float = 1) -> None:
         self.position = kn.Vec2(random.randint(0, w), random.randint(0, h))
         self.velocity = kn.Vec2()
         self.direction = kn.Vec2(random.uniform(-1, 1), random.uniform(-1, 1))
@@ -18,23 +18,25 @@ class Texture:
 
         self.speed = random.uniform(1, 7)
 
+        self.transform = kn.Transform(self.position, self.angle, scale)
+
     def update(self, dt: float, bg_rect: kn.Rect) -> None:
         if self.rect.top <= bg_rect.top or self.rect.bottom >= bg_rect.bottom:
             self.direction.y *= -1
         elif self.rect.left <= bg_rect.left or self.rect.right >= bg_rect.right:
             self.direction.x *= -1
 
-        self.angle = kn.math.to_rad((self.angle + self.angle_change) % 360)
+        self.transform.angle = kn.math.to_rad(
+            (kn.math.to_deg(self.transform.angle) + self.angle_change) % 360
+        )
 
         self.velocity = dt * self.speed * self.direction
-        self.position += self.velocity
+        self.transform.pos += self.velocity
 
-        self.rect = kn.Rect(self.position.xy, self.base_texture.size)
+        self.rect = kn.Rect(self.transform.pos, self.base_texture.size)
 
-    def render(self, scale: float) -> None:
-        kn.renderer.draw(
-            self.base_texture, kn.Transform(self.position, self.angle, scale)
-        )
+    def render(self) -> None:
+        kn.renderer.draw(self.base_texture, self.transform)
 
 
 class Kraken:
@@ -52,23 +54,19 @@ class Kraken:
         self.dt = 1
 
     def run(self) -> None:
-        while kn.window.is_open:
+        while kn.window.is_open():
             kn.renderer.clear()
-
-            for event in kn.event.poll():
-                if event.type == kn.QUIT:
-                    kn.window.close()
-                    raise SystemExit
+            kn.event.poll()
 
             buttons = kn.mouse.is_pressed
             if buttons(kn.MouseButton.M_LEFT):
-                self.textures.append(Texture(self.texture, self.w, self.h))
+                self.textures.append(Texture(self.texture, self.w, self.h, 2))
             elif buttons(kn.MouseButton.M_RIGHT):
                 self.textures.pop()
 
             for texture in self.textures:
                 texture.update(self.dt, self.bg_rect)
-                texture.render(2)
+                texture.render()
 
             self.dt = kn.time.get_delta() * 60
             kn.renderer.present()
@@ -81,3 +79,4 @@ class Kraken:
 if __name__ == "__main__":
     main = Kraken()
     main.run()
+    1150
