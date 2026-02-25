@@ -26,7 +26,7 @@ class Texture:
         elif self.rect.left <= bg_rect.left or self.rect.right >= bg_rect.right:
             self.direction.x *= -1
 
-        self.angle = (self.angle + self.angle_change) % 360
+        self.angle = (self.angle + self.angle_change * dt) % 360
 
         self.rect.size = (self.base_texture.width, self.base_texture.height)
 
@@ -70,7 +70,7 @@ class PygameGPU:
             buttons = pg.mouse.get_pressed()
             if buttons[0]:
                 self.textures.append(Texture(self.texture, self.w, self.h))
-            elif buttons[2]:
+            if buttons[2]:
                 self.textures.pop()
 
             for texture in self.textures:
@@ -91,4 +91,4 @@ class PygameGPU:
 if __name__ == "__main__":
     main = PygameGPU()
     main.run()
-    17550
+    17500

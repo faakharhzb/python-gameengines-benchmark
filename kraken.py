@@ -27,7 +27,7 @@ class Texture:
             self.direction.x *= -1
 
         self.transform.angle = kn.math.to_rad(
-            (kn.math.to_deg(self.transform.angle) + self.angle_change) % 360
+            (kn.math.to_deg(self.transform.angle) + self.angle_change * dt) % 360
         )
 
         self.velocity = dt * self.speed * self.direction
@@ -47,7 +47,9 @@ class Kraken:
         self.w, self.h = int(self.w), int(self.h)
         self.bg_rect = kn.Rect(0, 0, self.w, self.h)
 
-        self.texture = kn.Texture("rifle.png")
+        self.pa = kn.PixelArray("rifle.png")
+        self.pa.color_key = kn.Color((255, 255, 255))
+        self.texture = kn.Texture(self.pa)
 
         self.textures = []
 
@@ -58,10 +60,10 @@ class Kraken:
             kn.renderer.clear()
             kn.event.poll()
 
-            buttons = kn.mouse.is_pressed
-            if buttons(kn.MouseButton.M_LEFT):
+            if kn.mouse.is_pressed(kn.M_LEFT):
                 self.textures.append(Texture(self.texture, self.w, self.h, 2))
-            elif buttons(kn.MouseButton.M_RIGHT):
+
+            elif kn.mouse.is_pressed(kn.M_RIGHT):
                 self.textures.pop()
 
             for texture in self.textures:
